@@ -1,0 +1,19 @@
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: postgres_proyecto
+    restart: always
+    environment:
+      POSTGRES_DB: Proyecto
+      POSTGRES_USER: python_flask
+      POSTGRES_PASSWORD: mysecretpassword
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./data_postgres:/var/lib/postgresql/data
+
+volumes:
+  data_postgres:
+
+ 
