@@ -12,9 +12,20 @@ def get_repartidores():
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
 
+@main.route("/<string:id>", methods = ["GET"])
+def get_repartidor(id):
+    try:
+        repartidor = RepartidorModel.get_repartidor(id)
+        if repartidor != None:
+            return jsonify(repartidor.to_json())
+        return jsonify({}), 404
 
-@main.route("/add_repartidor", methods=["POST"])
-def add_repartidor():
+    except Exception as ex:
+        return jsonify({"message" : str(ex)}), 500
+
+
+@main.route("/", methods=["POST"])
+def create_repartidor():
     try:
         nombre = request.json["nombre"]
         telefono = request.json["telefono"]
@@ -30,7 +41,7 @@ def add_repartidor():
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
 
-@main.route("/delete_repartidor/<int:id>", methods=["DELETE"])
+@main.route("/<string:id>", methods=["DELETE"])
 def delete_repartidor(id):
     try:
         repartidor = Repartidor(id, None, None, None)

@@ -16,7 +16,7 @@ def get_clientes():
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
 
-@main.route("/<nombre>", methods=["GET"])
+@main.route("/<string:id>", methods=["GET"])
 def get_cliente(nombre):
     try:
         cliente = ClienteModel.get_cliente(nombre)
@@ -27,8 +27,8 @@ def get_cliente(nombre):
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
 
-@main.route("/add_cliente", methods=["POST"])
-def add_cliente():
+@main.route("/", methods=["POST"])
+def create_cliente():
     try:
         nombre = request.json["nombre"]
         email = request.json["email"]
@@ -45,7 +45,7 @@ def add_cliente():
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
 
-@main.route("/update_cliente/<nombre>", methods=["PUT"])
+@main.route("/<string:id>", methods=["PUT"])
 def update_cliente(nombre):
     try:
         id = request.json["id"]
@@ -63,7 +63,7 @@ def update_cliente(nombre):
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
 
-@main.route("/delete_cliente/<nombre>", methods=["DELETE"])
+@main.route("/<string:id>", methods=["DELETE"])
 def delete_cliente(nombre):
     try:
         cliente = Cliente(None, nombre)

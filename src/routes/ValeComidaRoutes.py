@@ -12,11 +12,21 @@ def get_vales():
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
 
+@main.route("/<string:id>", methods = ["GET"])
+def get_vale(id):
+    try:
+        vale = ValeComidaModel.get_vale(id)
+        if vale != None:
+            return jsonify(vale.to_json())
+        return jsonify({}), 404
 
-@main.route("/add_vales", methods = ["POST"])
-def add_vales():
+    except Exception as ex:
+        return jsonify({"message" : str(ex)}), 500
+
+
+@main.route("/", methods = ["POST"])
+def create_vales():
     try: 
-        print("Nuevo Vale de Comida", request.json)
         id = request.json["id"]
         codigo = request.json["codigo"]
         valor = request.json["valor"]
@@ -36,7 +46,7 @@ def add_vales():
     except Exception as ex:
         return jsonify({"message" : str(ex)}), 500
 
-@main.route("/delete_vales/<int:id>", methods=["DELETE"])
+@main.route("/<string:id>", methods=["DELETE"])
 def delete_vales(id):
     try:
         vales = ValeComida(id, None, None, None)

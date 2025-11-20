@@ -4,7 +4,7 @@ from src.models.PreparadorPlatilloModel import PreparadorPlatilloModel
 
 main = Blueprint("preparadorplatillo_blueprint", __name__)
 
-@main.route("/asignaciones", methods=["GET"])
+@main.route("/", methods=["GET"])
 def get_asignaciones():
     try:
         asignaciones = PreparadorPlatilloModel.get_all()
@@ -12,21 +12,31 @@ def get_asignaciones():
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
 
-@main.route("/add_asignaciones", methods=["POST"])
-def add_asignacion():
+@main.route("/<string:id>", methods=["GET"])
+def get_asignacion(id):
+    try:
+        aginacion = PreparadorPlatilloModel.get_asingacion(id)
+        if aginacion != None:
+            return jsonify(aginacion.to_json())
+        return jsonify({}), 404
+    except Exception as ex:
+        return jsonify({"message": str(ex)}), 500
+    
+
+@main.route("/", methods=["POST"])
+def create_asignacion():
     try:
         data = request.json
         preparador_id = data["preparador_id"]
         platillo_id = data["platillo_id"]
-
         asignacion = PreparadorPlatillo(None, preparador_id, platillo_id)
         PreparadorPlatilloModel.add(asignacion)
         return jsonify({"message": "Asignación creada"}), 201
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
 
-@main.route("/delete_asignaciones/<int:id>", methods=["DELETE"])
-def delete_asignacion(id):
+@main.route("/<string:id>", methods=["DELETE"])
+def delete_asignaciones(id):
     try:
         affected_rows = PreparadorPlatilloModel.delete(id)
         if affected_rows == 1:

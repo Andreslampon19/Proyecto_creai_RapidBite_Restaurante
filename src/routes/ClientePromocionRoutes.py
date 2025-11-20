@@ -4,7 +4,7 @@ from src.models.ClientePromocionModel import ClientePromocionModel
 
 main = Blueprint("cliente_promocion_blueprint", __name__)
 
-@main.route("/cliente/<cliente_id>/promociones", methods=["GET"])
+@main.route("/", methods=["GET"])
 def get_promociones_cliente(cliente_id):
     try:
         promociones = ClientePromocionModel.get_cliente_promociones(cliente_id)
@@ -12,10 +12,25 @@ def get_promociones_cliente(cliente_id):
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
 
-@main.route("/cliente/promocion/usar/<int:id>", methods=["PATCH"])
-def usar_promocion(id):
+@main.route("/<string:id>", methods = ["GET"])
+def get_promocion_cliente(cliente_id):
     try:
-        ClientePromocionModel.marcar_usado(id)
+        promocion = ClientePromocionModel.get_cliente_promociones(cliente_id)
+        if promocion != None:
+            return jsonify(promocion.to_json())
+        return jsonify({}), 404
+
+    except Exception as ex:
+        return jsonify({"message" : str(ex)}), 500
+
+
+@main.route("/<string:id>", methods=["PATCH"])
+def usar_promocion(cliente_id):
+    try:
+        ClientePromocionModel.marcar_usado(cliente_id)
         return jsonify({"message": "Promoción marcada como usada"})
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
+
+#BLueprint Promociones 
+#Cliente id

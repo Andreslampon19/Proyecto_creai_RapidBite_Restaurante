@@ -43,7 +43,7 @@ def page_not_found(error):
 app.register_blueprint(PlatillosRoutes.main, url_prefix="/platillos")
 app.register_blueprint(RestauranteRoutes.main, url_prefix="/restaurantes")
 app.register_blueprint(AsignacionRoutes.main, url_prefix="/asignaciones")
-app.register_blueprint(ClientePromocionRoutes.main, url_prefix="/cliente-promociones")
+app.register_blueprint(ClientePromocionRoutes.main, url_prefix="/cliente/promociones")
 app.register_blueprint(ClienteRoutes.main, url_prefix="/clientes")
 app.register_blueprint(DetallePedidoRoutes.main, url_prefix="/detalle-pedidos")
 app.register_blueprint(PorcionEspecialRoutes.main, url_prefix="/porciones-especiales")

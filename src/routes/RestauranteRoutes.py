@@ -12,10 +12,23 @@ def get_restaurantes():
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
 
-@main.route("/add_restaurante", methods=["POST"])
-def add_restaurante():
+
+@main.route("/<string:id>", methods = ["GET"])
+def get_restaurante(id):
     try:
-        print("Nuevo restaurante",request.json)
+        restaurante = RestauranteModel.get_restaurante(id)
+        if restaurante != None:
+            return jsonify(restaurante.to_json())
+        return jsonify({}), 404
+
+    except Exception as ex:
+        return jsonify({"message" : str(ex)}), 500
+
+
+
+@main.route("/", methods=["POST"])
+def create_restaurante():
+    try:
         id = request.json["id"]
         nombre = request.json["nombre"]
         direccion = request.json["direccion"]
@@ -29,7 +42,7 @@ def add_restaurante():
         return jsonify({"message": str(ex)}), 500
 
 
-@main.route("/delete_restaurante/<int:id>", methods=["DELETE"])
+@main.route("/<string:id>", methods=["DELETE"])
 def delete_restaurante(id):
     try:
         restaurante = Restaurante(id, None, None, None)

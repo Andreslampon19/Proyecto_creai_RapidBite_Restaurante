@@ -11,9 +11,9 @@ class PlatilloModel:
 
             with connection.cursor() as cursor:
                 cursor.execute("SELECT id, nombre, descripcion, precio FROM platillo ORDER BY nombre ASC")
-                resulset = cursor.fetchall()
+                resultset = cursor.fetchall()
 
-                for row in resulset:
+                for row in resultset:
                     platillo = Platillos(row[0], row[1], row[2], row[3])
                     platillos.append(platillo)
 

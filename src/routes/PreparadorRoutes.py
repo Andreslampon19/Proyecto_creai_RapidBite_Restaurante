@@ -12,15 +12,28 @@ def get_preparadores():
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
 
-@main.route("/add_preparador", methods = ["POST"])
-def add_preparadores():
+@main.route("/<string:id>", methods = ["GET"])
+def get_preparador(id):
+    try:
+        preparador = PreparadorModel.get_preparador(id)
+        if preparador != None:
+            return jsonify(preparador.to_json())
+        return jsonify({}), 404
+
+    except Exception as ex:
+        return jsonify({"message" : str(ex)}), 500
+
+
+
+@main.route("/", methods = ["POST"])
+def create_preparadores():
     try: 
         id = request.json["id"]
         nombre = request.json["nombre"]
         rol = request.json["rol"]
         preparador = Preparador(str(id), nombre, rol)
         
-        affected_rows = PreparadorModel.add_preparadores(preparador)
+        affected_rows = PreparadorModel.create_preparadores(preparador)
 
         if affected_rows == 1:
             return jsonify(preparador(id))
@@ -31,7 +44,7 @@ def add_preparadores():
     except Exception as ex:
         return jsonify({"message" : str(ex)}), 500
 
-@main.route("/delete_preparador/<id>", methods = ["DELETE"])
+@main.route("/<string:id>", methods = ["DELETE"])
 def delete_preparadores(id):
     try:
         preparador = Preparador(id)
