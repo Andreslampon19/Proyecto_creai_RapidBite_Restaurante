@@ -13,11 +13,12 @@ main = Blueprint("pedido_blueprint", __name__)
 def get_pedidos():
     try:
         pedidos = PedidoModel.get_pedidos()
-        return [pedido.to_json() for pedido in pedidos]
+        return jsonify(pedidos), 200
     except Exception as ex:
         return jsonify({"message" : str(ex)}), 500
 
-@main.route("/<string:id>/detalles", methods = ["GET"])
+
+@main.route("/<string:id>", methods = ["GET"])
 def get_pedido(id):
     try:
         pedido = PedidoModel.get_pedido(id)
@@ -40,32 +41,26 @@ def create_pedidos():
         id = uuid.uuid4()
         pedido = Pedido(str(id), cliente_id, fecha_pedido, fecha_entrega, estado, tipo_pago)
         affected_rows = PedidoModel.add_pedido(pedido)
-
         if affected_rows == 1:
             return jsonify(pedido.to_json()), 201
         return jsonify({"message" : "Error on insert"}), 500
-
     except Exception as ex:
         return jsonify({"message" : str(ex)}), 500
     
 
 @main.route("/<string:id>", methods = ["PUT"])
-def update_pedidos(nombre):
+def update_pedidos(id):
     try:
         cliente_id = request.json["cliente_id"]
         fecha_pedido = request.json["fecha_pedido"]
         fecha_entrega = request.json["fecha_entrega"]
         estado = request.json["estado"]
-        tipo_pago = request.json["tipo_pago"]
-        id =  request.json["id"]
-       
-        pedido = Pedido(cliente_id, fecha_pedido, fecha_entrega, estado, tipo_pago)
-
-        affected_rows = PedidoModel.update_platillos(pedido)    
-
+        tipo_pago = request.json["tipo_pago"]       
+        pedido = Pedido(id, cliente_id, fecha_pedido, fecha_entrega, estado, tipo_pago)
+        affected_rows = PedidoModel.update_pedidos(pedido)    
         if affected_rows == 1:
             return jsonify(pedido.to_json())
-        return jsonify({"message" : "No platillo updated"}), 404
+        return jsonify({"message" : "No platillo actualizado"}), 404
 
     except Exception as ex:
         return jsonify({"message" : str(ex)}), 500 

@@ -21,8 +21,8 @@ def get_platillos():
 def get_platillo(id):
     try:
         platillo = PlatilloModel.get_platillo(id)
-        if platillo != None:
-            return jsonify(platillo.to_json())
+        if platillo:
+            return jsonify(platillo), 200
         return jsonify({}), 404
 
     except Exception as ex:
@@ -32,11 +32,11 @@ def get_platillo(id):
 @main.route("/" , methods = ["POST"])
 def create_platillos():
     try:
+        id = request.json.get("id")
         nombre = request.json["nombre"]
         descripcion = request.json["descripcion"]
         precio = request.json["precio"]
-        id = uuid.uuid4()
-        platillo = Platillos (str(id), nombre, descripcion, precio)
+        platillo = Platillos (id, nombre, descripcion, precio)
         affected_rows = PlatilloModel.add_platillos(platillo)
 
         if affected_rows == 1:
@@ -48,20 +48,17 @@ def create_platillos():
     
 
 @main.route("/<string:id>", methods = ["PUT"])
-def update_platillos(nombre):
+def update_platillos(id):
     try:
-        id = request.json["id"]
+        nombre = request.json["nombre"]
         descripcion = request.json["descripcion"]
         precio = request.json["precio"]
         platillo = Platillos(id, nombre, descripcion, precio)
-
         affected_rows = PlatilloModel.update_platillos(platillo)    
-
         if affected_rows == 1:
-            return jsonify(platillo.to_json())
+            return jsonify(platillo.to_json()), 200
         return jsonify({"message" : "No platillo updated"}), 404
-
-    except Exception as ex:
+    except Exception as ex: 
         return jsonify({"message" : str(ex)}), 500 
 
 
@@ -71,8 +68,7 @@ def delete_platillos(id):
         platillo = Platillos(id)
         affected_rows = PlatilloModel.delete_platillos(platillo)
         if affected_rows == 1:
-            return jsonify(platillo.id), 200
-        return jsonify({"message" : "Error on insert"}), 404
-
+            return jsonify({"message" : "Platillo eliminado" }), 200
+        return jsonify({"message" : "Platillo no eliminado"}), 404
     except Exception as ex:
         return jsonify({"message" : str(ex)}), 500

@@ -1,23 +1,33 @@
 from flask import Blueprint, jsonify, request
+from src.database.db import get_connection
 from src.models.entities.PreparadorPlatillo import PreparadorPlatillo
 from src.models.PreparadorPlatilloModel import PreparadorPlatilloModel
 
 main = Blueprint("preparadorplatillo_blueprint", __name__)
 
+@classmethod
 @main.route("/", methods=["GET"])
 def get_asignaciones():
     try:
-        asignaciones = PreparadorPlatilloModel.get_all()
-        return [a.to_json() for a in asignaciones]
+        asignaciones = []
+        with get_connection() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT id, preparador_id, platillo_id FROM preparadorplatillo")
+                resultset = cursor.fetchall()
+                for row in resultset:
+                    asignacion = PreparadorPlatillo(row[0], row[1], row[2]).to_json()
+                    asignaciones.append(asignacion)
+        return asignaciones
     except Exception as ex:
-        return jsonify({"message": str(ex)}), 500
+        raise Exception(ex)
 
-@main.route("/<string:id>", methods=["GET"])
+
+@main.route("/<int:id>", methods=["GET"])
 def get_asignacion(id):
     try:
-        aginacion = PreparadorPlatilloModel.get_asingacion(id)
-        if aginacion != None:
-            return jsonify(aginacion.to_json())
+        asignacion = PreparadorPlatilloModel.get_asignacion(id)
+        if asignacion:            
+            return jsonify(asignacion), 200
         return jsonify({}), 404
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500

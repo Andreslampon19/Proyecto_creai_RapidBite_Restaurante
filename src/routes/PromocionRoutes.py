@@ -27,16 +27,25 @@ def get_promocion(id):
 @main.route("/", methods=["POST"])
 def create_promocion():
     try:
-        data = request.json
-        nombre = data["nombre"]
-        descripcion = data.get("descripcion")
-        fecha_inicio = data["fecha_inicio"]
-        fecha_fin = data["fecha_fin"]
-        tipo_descuento = data["tipo_descuento"]
-        valor = data["valor"]
-
+        nombre = request.json["nombre"]
+        descripcion = request.json["descripcion"]
+        fecha_inicio = request.json["fecha_inicio"]
+        fecha_fin = request.json["fecha_fin"]
+        tipo_descuento = request.json["tipo_descuento"]
+        valor = request.json["valor"]
         promocion = Promocion(None, nombre, descripcion, fecha_inicio, fecha_fin, tipo_descuento, valor)
         PromocionModel.add_promocion(promocion)
         return jsonify(promocion.to_json()), 201
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
+
+@main.route("/<string:id>", methods=["DELETE"])
+def delete_promocion(id):
+    try:
+        affected_rows = PromocionModel.delete_promocion(id)
+        if affected_rows == 1:
+            return jsonify({"message" : "Promocion eliminada"}), 200
+        return jsonify({"message": "No ha sido eliminado"}), 404
+    except Exception as ex:
+        return jsonify({"message": str(ex)}), 500
+    

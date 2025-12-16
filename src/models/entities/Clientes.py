@@ -1,6 +1,6 @@
 
 class Cliente():
-    def __init__(self, id, nombre, email=None, direccion=None, telefono=None):
+    def __init__(self, id, nombre =None, email=None, direccion=None, telefono=None):
         self.id = id
         self.nombre = nombre
         self.email = email

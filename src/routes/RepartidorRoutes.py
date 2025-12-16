@@ -12,6 +12,8 @@ def get_repartidores():
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
 
+
+
 @main.route("/<string:id>", methods = ["GET"])
 def get_repartidor(id):
     try:
@@ -46,10 +48,8 @@ def delete_repartidor(id):
     try:
         repartidor = Repartidor(id, None, None, None)
         affected_rows = RepartidorModel.delete_repartidor(repartidor)
-
         if affected_rows == 1:
-            return jsonify({"message": "Repartidor eliminado"})
-        else:
-            return jsonify({"message": "No se eliminó ningún repartidor"}), 404
+            return jsonify({"message": "Repartidor eliminado"}), 200
+        return jsonify({"message": "No se eliminó ningún repartidor"}), 404
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500

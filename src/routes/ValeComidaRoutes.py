@@ -8,7 +8,7 @@ main = Blueprint("vale_blueprint", __name__)
 def get_vales():
     try:
         vales = ValeComidaModel.get_vales()
-        return [vales.to_json() for vale in vales]
+        return [vale.to_json() for vale in vales]
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
 
@@ -38,11 +38,8 @@ def create_vales():
 
         affect_rows = ValeComidaModel.add_vales(vale)
         if affect_rows == 1:
-            return jsonify(vale.id)
-        else: 
-            return jsonify({"message" : "No se encuentra registrado aun"})
-
-        return jsonify({})
+            return jsonify(vale.id), 201
+        return jsonify({"message" : "No se encuentra registrado aun"}), 400
     except Exception as ex:
         return jsonify({"message" : str(ex)}), 500
 

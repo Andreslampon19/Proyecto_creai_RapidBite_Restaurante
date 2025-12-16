@@ -1,4 +1,5 @@
 from flask import Blueprint, jsonify, request
+from src.database.db import get_connection
 from src.models.entities.Preparador import Preparador
 from src.models.PreparadorModel import PreparadorModel
 
@@ -8,9 +9,10 @@ main = Blueprint("preparador_blueprint", __name__)
 def get_preparadores():
     try:
         preparadores = PreparadorModel.get_preparadores()
-        return [preparador.to_json() for preparador in preparadores]
+        return jsonify(preparadores), 200
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
+
 
 @main.route("/<string:id>", methods = ["GET"])
 def get_preparador(id):
@@ -36,11 +38,8 @@ def create_preparadores():
         affected_rows = PreparadorModel.create_preparadores(preparador)
 
         if affected_rows == 1:
-            return jsonify(preparador(id))
-        else:
-            return jsonify({"message: No esta contrado aún"})
-        
-        return jsonify({})
+            return jsonify(preparador(id)), 201
+        return jsonify({"message: No esta contrado aún"}), 400
     except Exception as ex:
         return jsonify({"message" : str(ex)}), 500
 

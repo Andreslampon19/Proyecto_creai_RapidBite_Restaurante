@@ -2,7 +2,7 @@ from src.utils.DateFormat import DateFormat
 
 class Platillos():
 # Contructor 
-    def __init__(self, id, nombre, descripcion = None, precio = None):
+    def __init__(self, id, nombre = None, descripcion = None, precio = None):
 # Atributos
         self.id = id
         self.nombre = nombre
