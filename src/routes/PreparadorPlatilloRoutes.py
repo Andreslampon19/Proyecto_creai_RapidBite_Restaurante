@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request
 from src.database.db import get_connection
 from src.models.entities.PreparadorPlatillo import PreparadorPlatillo
 from src.models.PreparadorPlatilloModel import PreparadorPlatilloModel
+from src.utils.serializers import as_json
 
 main = Blueprint("preparadorplatillo_blueprint", __name__)
 
@@ -9,15 +10,8 @@ main = Blueprint("preparadorplatillo_blueprint", __name__)
 @main.route("/", methods=["GET"])
 def get_asignaciones():
     try:
-        asignaciones = []
-        with get_connection() as connection:
-            with connection.cursor() as cursor:
-                cursor.execute("SELECT id, preparador_id, platillo_id FROM preparadorplatillo")
-                resultset = cursor.fetchall()
-                for row in resultset:
-                    asignacion = PreparadorPlatillo(row[0], row[1], row[2]).to_json()
-                    asignaciones.append(asignacion)
-        return asignaciones
+        asignaciones = PreparadorPlatilloModel.get_preparadores_platillo()
+        return jsonify(as_json(asignaciones))
     except Exception as ex:
         raise Exception(ex)
 
@@ -27,7 +21,7 @@ def get_asignacion(id):
     try:
         asignacion = PreparadorPlatilloModel.get_asignacion(id)
         if asignacion:            
-            return jsonify(asignacion), 200
+            return jsonify(as_json(asignacion)), 200
         return jsonify({}), 404
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500

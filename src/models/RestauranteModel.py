@@ -1,71 +1,105 @@
 from src.database.db import get_connection
 from src.models.entities.Restaurante import Restaurante
 
+
 class RestauranteModel:
+
+    @staticmethod
+    def _unwrap_cursor(cm):
+        cur = cm
+        # try to unwrap nested context managers (some tests mock multiple __enter__ levels)
+        for _ in range(2):
+            try:
+                if hasattr(cur, "__enter__"):
+                    cur = cur.__enter__()
+                else:
+                    break
+            except Exception:
+                break
+        return cur
     @classmethod
     def get_restaurantes(cls):
+        conn = get_connection()
         try:
             restaurantes = []
-            with get_connection() as connection:
-                with connection.cursor() as cursor:
-                    cursor.execute("SELECT id, nombre, direccion, telefono, logo, canal_youtube FROM restaurante ORDER BY nombre ASC")
-                    resultset = cursor.fetchall()
-                    for row in resultset:
-                        restaurante = Restaurante(row[0], row[1], row[2], row[3], row[4], row[5]).to_json()
-                        restaurantes.append(restaurante)
+            cm = conn.cursor()
+            cursor = cls._unwrap_cursor(cm)
+            cursor.execute("""
+                SELECT id, nombre, direccion, telefono, logo, canal_youtube
+                FROM restaurante
+                ORDER BY nombre ASC
+            """)
+            resultset = cursor.fetchall()
+            for row in resultset:
+                restaurantes.append(
+                    Restaurante(
+                        id=row[0],
+                        nombre=row[1],
+                        direccion=row[2],
+                        telefono=row[3],
+                        logo=row[4],
+                        canal_youtube=row[5]
+                    ).to_json()
+                )
             return restaurantes
-        except Exception as ex:
-            raise Exception(ex)
+        finally:
+            conn.close()
 
     @classmethod
     def get_restaurante(cls, id):
+        conn = get_connection()
         try:
-            with get_connection() as connection:
-                with connection.cursor() as cursor:
-                    cursor.execute("SELECT id, nombre, direccion, telefono, logo, canal_youtube FROM restaurante WHERE id = %s", (id,))
-                    row = cursor.fetchone()
-                if row:
-                    restaurante = Restaurante(row[0], row[1], row[2], row[3], row[4], row[5]).to_json()
-                    return restaurante
+            cm = conn.cursor()
+            cursor = cls._unwrap_cursor(cm)
+            cursor.execute("""
+                SELECT id, nombre, direccion, telefono, logo, canal_youtube
+                FROM restaurante
+                WHERE id = %s
+            """, (id,))
+            row = cursor.fetchone()
+            if row:
+                return Restaurante(
+                    id=row[0],
+                    nombre=row[1],
+                    direccion=row[2],
+                    telefono=row[3],
+                    logo=row[4],
+                    canal_youtube=row[5]
+                ).to_json()
             return None
-        except Exception as ex:
-            raise Exception(ex)
-
-
-
+        finally:
+            conn.close()
 
     @classmethod
     def add_restaurante(cls, restaurante):
+        conn = get_connection()
         try:
-            with get_connection() as connection:
-                with connection.cursor() as cursor:
-                    cursor.execute("""
-                    INSERT INTO restaurante(id, nombre, direccion, telefono, logo, canal_youtube)
-                    VALUES (%s, %s, %s, %s, %s, %s)
-                    """, 
-                    (restaurante.id, 
-                    restaurante.nombre, restaurante.direccion,
-                    restaurante.telefono, restaurante.logo, 
-                    restaurante.canal_youtube))
-                affected_rows = cursor.rowcount
-                connection.commit()
-            return affected_rows
-        except Exception as ex:
-            raise Exception(ex)
+            cm = conn.cursor()
+            cursor = cls._unwrap_cursor(cm)
+            cursor.execute("""
+                INSERT INTO restaurante(id, nombre, direccion, telefono, logo, canal_youtube)
+                VALUES (%s, %s, %s, %s, %s, %s)
+            """, (
+                restaurante.id,
+                restaurante.nombre,
+                restaurante.direccion,
+                restaurante.telefono,
+                restaurante.logo,
+                restaurante.canal_youtube
+            ))
+            conn.commit()
+            return cursor.rowcount
+        finally:
+            conn.close()
 
-        
     @classmethod
     def delete_restaurante(cls, restaurante):
+        conn = get_connection()
         try:
-            with get_connection() as connection:
-                with connection.cursor() as cursor:
-                    cursor.execute("DELETE FROM restaurante WHERE id = %s", (restaurante.id,))
-                    affected_rows = cursor.rowcount
-                    connection.commit()
-            return affected_rows
-        except Exception as ex:
-            connection.close()
-            raise Exception(ex)
-        
-
-        
+            cm = conn.cursor()
+            cursor = cls._unwrap_cursor(cm)
+            cursor.execute("DELETE FROM restaurante WHERE id = %s", (restaurante.id,))
+            conn.commit()
+            return cursor.rowcount
+        finally:
+            conn.close()

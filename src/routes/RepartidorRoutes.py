@@ -1,4 +1,5 @@
 from flask import Blueprint, jsonify, request
+from src.utils.serializers import as_json
 from src.models.entities.Repartidor import Repartidor
 from src.models.RepartidorModel import RepartidorModel
 
@@ -8,7 +9,7 @@ main = Blueprint("repartidor_blueprint", __name__)
 def get_repartidores():
     try:
         repartidores = RepartidorModel.get_repartidores()
-        return [repartidor.to_json() for repartidor in repartidores]
+        return jsonify(as_json(repartidores))
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
 
@@ -19,7 +20,7 @@ def get_repartidor(id):
     try:
         repartidor = RepartidorModel.get_repartidor(id)
         if repartidor != None:
-            return jsonify(repartidor.to_json())
+            return jsonify(as_json(repartidor))
         return jsonify({}), 404
 
     except Exception as ex:

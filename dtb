@@ -43,7 +43,7 @@ CREATE TABLE Promocion (
   id SERIAL PRIMARY KEY,
   nombre VARCHAR(100),
   descripcion TEXT,
-  descuento DECIMAL(5,2), -- porcentaje o valor
+  descuento DECIMAL(5,2), 
   fecha_inicio DATE,
   fecha_fin DATE,
   codigo VARCHAR(50)

@@ -1,5 +1,6 @@
 
 from flask import Blueprint, jsonify, request
+from src.utils.serializers import as_json
 import uuid
 
 # Entities
@@ -15,7 +16,7 @@ main = Blueprint("cliente_blueprint", __name__)
 def get_clientes():
     try:
         clientes = ClienteModel.get_clientes()
-        return [cliente.to_json() for cliente in clientes]
+        return jsonify(as_json(clientes))
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
 
@@ -43,7 +44,7 @@ def create_cliente():
         cliente = Cliente(str(id), nombre, email, direccion, telefono)
         affected_rows = ClienteModel.add_cliente(cliente)
         if affected_rows == 1:
-            return jsonify(cliente.to_json()), 201
+                return jsonify(as_json(cliente)), 201
         return jsonify({"message": "Error on insert"}), 400
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
@@ -59,7 +60,7 @@ def update_clientes(id):
         cliente = Cliente(id, nombre, email, direccion, telefono)
         affected_rows = ClienteModel.update_clientes(cliente)
         if affected_rows == 1:
-            return jsonify(cliente.to_json())
+                return jsonify(as_json(cliente))
         return jsonify({"message": "No cliente actualizado"}), 404
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500

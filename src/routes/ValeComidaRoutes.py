@@ -1,4 +1,5 @@
 from flask import Blueprint, jsonify, request
+from src.utils.serializers import as_json
 from src.models.entities.ValeComida import ValeComida
 from src.models.ValeComidaModel import ValeComidaModel
 
@@ -7,8 +8,8 @@ main = Blueprint("vale_blueprint", __name__)
 @main.route("/", methods=["GET"])
 def get_vales():
     try:
-        vales = ValeComidaModel.get_vales()
-        return [vale.to_json() for vale in vales]
+        vales = ValeComidaModel.get_vales_comida()
+        return jsonify(as_json(vales))
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
 
@@ -17,7 +18,7 @@ def get_vale(id):
     try:
         vale = ValeComidaModel.get_vale(id)
         if vale != None:
-            return jsonify(vale.to_json())
+            return jsonify(as_json(vale))
         return jsonify({}), 404
 
     except Exception as ex:

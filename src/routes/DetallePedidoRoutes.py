@@ -1,4 +1,5 @@
 from flask import Blueprint, jsonify, request
+from src.utils.serializers import as_json
 from src.models.entities.DetallePedido import DetallePedido
 from src.models.DetallePedidoModel import DetallePedidoModel
 
@@ -7,8 +8,8 @@ main = Blueprint("detalle_pedido_blueprint", __name__)
 @main.route("/", methods=["GET"])
 def get_detalles():
     try:
-        detalles = DetallePedidoModel.get_detalles()
-        return [detalle.to_json() for detalle in detalles]
+        detalles = DetallePedidoModel.get_detalles_pedidos()
+        return jsonify(as_json(detalles))
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
 
@@ -17,7 +18,7 @@ def get_detalle(id):
     try:
         detalle = DetallePedidoModel.get_detalle(id)
         if detalle != None:
-            return jsonify(detalle.to_json())
+            return jsonify(as_json(detalle))
         return jsonify({}), 404
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
@@ -32,7 +33,7 @@ def crear_detalle():
         nuevo_detalle = DetallePedido(id, pedido_id, platillo_id, cantidad)
         affected_rows = DetallePedidoModel.add_detalle(nuevo_detalle)
         if affected_rows == 1:
-            return jsonify(nuevo_detalle.to_json()), 201
+            return jsonify(as_json(nuevo_detalle)), 201
         return jsonify({"message": "Error al crear el detalle del pedido"}), 500
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500

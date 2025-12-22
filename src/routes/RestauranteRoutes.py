@@ -1,4 +1,5 @@
 from flask import Blueprint, jsonify, request
+from src.utils.serializers import as_json
 from src.models.entities.Restaurante import Restaurante
 from src.models.RestauranteModel import RestauranteModel
 
@@ -8,7 +9,7 @@ main = Blueprint("restaurante_blueprint", __name__)
 def get_restaurantes():
     try:
         restaurantes = RestauranteModel.get_restaurantes()
-        return [restaurante.to_json() for restaurante in restaurantes]
+        return jsonify(as_json(restaurantes))
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
 
@@ -18,7 +19,7 @@ def get_restaurante(id):
     try:
         restaurante = RestauranteModel.get_restaurante(id)
         if restaurante != None:
-            return jsonify(restaurante.to_json())
+            return jsonify(as_json(restaurante))
         return jsonify({}), 404
 
     except Exception as ex:
@@ -36,8 +37,10 @@ def create_restaurante():
         logo = request.json["logo"]
         canal_youtube = request.json["canal_youtube"]
         restaurante = Restaurante(str(id), nombre,direccion, telefono, logo, canal_youtube)
-        RestauranteModel.add_restaurante(restaurante)
-        return jsonify(restaurante.to_json())
+        affected = RestauranteModel.add_restaurante(restaurante)
+        if affected == 1:
+            return jsonify(as_json(restaurante)), 201
+        return jsonify({"message": "No se pudo crear el restaurante"}), 400
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
 

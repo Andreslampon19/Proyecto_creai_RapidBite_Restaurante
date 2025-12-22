@@ -59,3 +59,8 @@ class PreparadorPlatilloModel:
             return affected_rows
         except Exception as ex:
             raise Exception(ex)
+
+    @classmethod
+    def get_preparadores_platillo(cls):
+        # alias used by tests
+        return cls.get_asignaciones()

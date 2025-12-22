@@ -56,3 +56,8 @@ class PorcionEspecialModel:
             return affected_rows
         except Exception as ex:
             raise Exception(ex)
+
+    @classmethod
+    def get_porciones_especiales(cls):
+        # alias used by tests
+        return cls.get_porciones()

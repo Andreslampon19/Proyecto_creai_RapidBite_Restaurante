@@ -1,4 +1,5 @@
 from flask import Blueprint, jsonify, request
+from src.utils.serializers import as_json
 import uuid
 
 # Entities
@@ -13,7 +14,7 @@ main = Blueprint("platillo_blueprint", __name__)
 def get_platillos():
     try:
         platillos = PlatilloModel.get_platillos()
-        return [platillo.to_json() for platillo in platillos]
+        return jsonify(as_json(platillos))
     except Exception as ex:
         return jsonify({"message" : str(ex)}), 500
 
@@ -22,7 +23,7 @@ def get_platillo(id):
     try:
         platillo = PlatilloModel.get_platillo(id)
         if platillo:
-            return jsonify(platillo), 200
+            return jsonify(as_json(platillo)), 200
         return jsonify({}), 404
 
     except Exception as ex:

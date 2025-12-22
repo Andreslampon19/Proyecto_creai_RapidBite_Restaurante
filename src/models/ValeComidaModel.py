@@ -51,3 +51,8 @@ class ValeComidaModel:
         except Exception as ex:
             connection.close()
             raise Exception(ex)        
+
+    @classmethod
+    def get_vales_comida(cls):
+        # alias used by tests
+        return cls.get_vales()

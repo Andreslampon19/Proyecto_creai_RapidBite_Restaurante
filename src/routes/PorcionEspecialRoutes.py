@@ -1,4 +1,5 @@
 from flask import Blueprint, jsonify, request
+from src.utils.serializers import as_json
 from src.models.entities.PorcionEspecial import PorcionEspecial
 from src.models.PorcionEspecialModel import PorcionEspecialModel
 
@@ -7,8 +8,8 @@ main = Blueprint("porcion_blueprint", __name__)
 @main.route("/", methods=["GET"])
 def get_porciones():
     try:
-        porciones = PorcionEspecialModel.get_porciones()
-        return [porcion.to_json() for porcion in porciones]
+        porciones = PorcionEspecialModel.get_porciones_especiales()
+        return jsonify(as_json(porciones))
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
 
@@ -17,7 +18,7 @@ def get_porcion(porcion_id):
     try:
         porcion = PorcionEspecialModel.get_porcion(porcion_id)
         if porcion:
-            return jsonify(porcion), 200
+            return jsonify(as_json(porcion)), 200
         return jsonify({"message": "Porción especial no encontrada"}), 404
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500

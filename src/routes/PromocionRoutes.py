@@ -1,4 +1,5 @@
 from flask import Blueprint, jsonify, request
+from src.utils.serializers import as_json
 from src.models.entities.Promocion import Promocion
 from src.models.PromocionModel import PromocionModel
 
@@ -8,7 +9,7 @@ main = Blueprint("promocion_blueprint", __name__)
 def get_promociones():
     try:
         promociones = PromocionModel.get_promociones()
-        return [p.to_json() for p in promociones]
+        return jsonify(as_json(promociones))
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
 
@@ -17,7 +18,7 @@ def get_promocion(id):
     try:
         promocion = PromocionModel.get_promocion(id)
         if promocion != None:
-            return jsonify(promocion.to_json())
+            return jsonify(as_json(promocion))
         return jsonify({}), 404
 
     except Exception as ex:
@@ -35,7 +36,7 @@ def create_promocion():
         valor = request.json["valor"]
         promocion = Promocion(None, nombre, descripcion, fecha_inicio, fecha_fin, tipo_descuento, valor)
         PromocionModel.add_promocion(promocion)
-        return jsonify(promocion.to_json()), 201
+        return jsonify(as_json(promocion)), 201
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
 

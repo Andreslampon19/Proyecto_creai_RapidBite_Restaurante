@@ -17,6 +17,11 @@ class DetallePedidoModel:
         except Exception as ex:
             raise Exception(ex)
 
+    @classmethod
+    def get_detalles_pedidos(cls):
+        # alias used by tests
+        return cls.get_detalles()
+
 
     @classmethod
     def get_detalle(cls, id):

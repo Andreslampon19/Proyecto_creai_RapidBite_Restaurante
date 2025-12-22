@@ -1,5 +1,5 @@
 import pytest
-from app import app
+from src.utils.app import app
 
 
 @pytest.fixture
