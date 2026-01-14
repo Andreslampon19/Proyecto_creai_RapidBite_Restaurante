@@ -1,52 +1,89 @@
 from flask import Blueprint, jsonify, request
-from src.utils.serializers import as_json
 from src.models.entities.Promocion import Promocion
 from src.models.PromocionModel import PromocionModel
 
 main = Blueprint("promocion_blueprint", __name__)
 
+
 @main.route("/", methods=["GET"])
 def get_promociones():
     try:
         promociones = PromocionModel.get_promociones()
-        return jsonify(as_json(promociones))
+        return jsonify(promociones), 200
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
 
-@main.route("/<string:id>", methods = ["GET"])
+
+@main.route("/<int:id>", methods=["GET"])
 def get_promocion(id):
     try:
         promocion = PromocionModel.get_promocion(id)
-        if promocion != None:
-            return jsonify(as_json(promocion))
-        return jsonify({}), 404
-
+        if promocion:
+            return jsonify(promocion), 200
+        return jsonify({"message": "Promoción no encontrada"}), 404
     except Exception as ex:
-        return jsonify({"message" : str(ex)}), 500
+        return jsonify({"message": str(ex)}), 500
 
 
 @main.route("/", methods=["POST"])
 def create_promocion():
     try:
-        nombre = request.json["nombre"]
-        descripcion = request.json["descripcion"]
-        fecha_inicio = request.json["fecha_inicio"]
-        fecha_fin = request.json["fecha_fin"]
-        tipo_descuento = request.json["tipo_descuento"]
-        valor = request.json["valor"]
-        promocion = Promocion(None, nombre, descripcion, fecha_inicio, fecha_fin, tipo_descuento, valor)
-        PromocionModel.add_promocion(promocion)
-        return jsonify(as_json(promocion)), 201
+        data = request.get_json()
+
+        promocion = Promocion(
+            id=None,
+            nombre=data.get("nombre"),
+            descripcion=data.get("descripcion"),
+            fecha_inicio=data.get("fecha_inicio"),
+            fecha_fin=data.get("fecha_fin"),
+            tipo_descuento=data.get("tipo_descuento"),
+            valor=data.get("valor")
+        )
+
+        new_id = PromocionModel.create_promocion(promocion)
+        promocion.id = new_id
+
+        return jsonify(promocion.to_json()), 201
+
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
 
-@main.route("/<string:id>", methods=["DELETE"])
+
+@main.route("/<int:id>", methods=["PUT"])
+def update_promocion(id):
+    try:
+        data = request.get_json()
+
+        promocion = Promocion(
+            id=id,
+            nombre=data.get("nombre"),
+            descripcion=data.get("descripcion"),
+            fecha_inicio=data.get("fecha_inicio"),
+            fecha_fin=data.get("fecha_fin"),
+            tipo_descuento=data.get("tipo_descuento"),
+            valor=data.get("valor")
+        )
+
+        affected_rows = PromocionModel.update_promocion(promocion)
+
+        if affected_rows == 1:
+            return jsonify(promocion.to_json()), 200
+
+        return jsonify({"message": "Promoción no actualizada"}), 404
+
+    except Exception as ex:
+        return jsonify({"message": str(ex)}), 500
+
+
+@main.route("/<int:id>", methods=["DELETE"])
 def delete_promocion(id):
     try:
         affected_rows = PromocionModel.delete_promocion(id)
+
         if affected_rows == 1:
-            return jsonify({"message" : "Promocion eliminada"}), 200
-        return jsonify({"message": "No ha sido eliminado"}), 404
+            return jsonify({"message": "Promoción eliminada"}), 200
+
+        return jsonify({"message": "Promoción no encontrada"}), 404
+
     except Exception as ex:
         return jsonify({"message": str(ex)}), 500
-    

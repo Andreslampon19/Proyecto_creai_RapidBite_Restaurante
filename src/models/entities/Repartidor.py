@@ -1,6 +1,5 @@
-
-class Repartidor():
-    def __init__(self, id, nombre, telefono=None, vehiculo=None):
+class Repartidor:
+    def __init__(self, id=None, nombre=None, telefono=None, vehiculo=None):
         self.id = id
         self.nombre = nombre
         self.telefono = telefono

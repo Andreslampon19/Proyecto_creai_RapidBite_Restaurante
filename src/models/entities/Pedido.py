@@ -1,8 +1,16 @@
 from src.utils.DateFormat import DateFormat
 
 
-class Pedido():
-    def __init__(self, id, cliente_id, fecha_pedido=None, fecha_entrega=None, estado=None, tipo_pago=None):
+class Pedido:
+    def __init__(
+        self,
+        id=None,
+        cliente_id=None,
+        fecha_pedido=None,
+        fecha_entrega=None,
+        estado=None,
+        tipo_pago=None
+    ):
         self.id = id
         self.cliente_id = cliente_id
         self.fecha_pedido = DateFormat.convert(fecha_pedido)

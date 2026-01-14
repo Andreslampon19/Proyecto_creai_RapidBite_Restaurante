@@ -1,7 +1,5 @@
-
-
 class ClientePromocion:
-    def __init__(self, id, cliente_id, promocion_id, usado=False):
+    def __init__(self, id, cliente_id, promocion_id, usado):
         self.id = id
         self.cliente_id = cliente_id
         self.promocion_id = promocion_id
@@ -12,6 +10,5 @@ class ClientePromocion:
             "id": self.id,
             "cliente_id": self.cliente_id,
             "promocion_id": self.promocion_id,
-            "usado": self.usado
+            "usada": self.usado  
         }
-

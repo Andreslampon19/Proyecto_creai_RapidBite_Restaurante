@@ -1,5 +1,5 @@
-class PorcionEspecial():
-    def __init__(self, id, nombre, descripcion=None, platillo_id=None):
+class PorcionEspecial:
+    def __init__(self, id=None, nombre=None, descripcion=None, platillo_id=None):
         self.id = id
         self.nombre = nombre
         self.descripcion = descripcion

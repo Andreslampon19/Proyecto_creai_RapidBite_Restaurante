@@ -1,4 +1,4 @@
-class Asignacion():
+class Asignacion:
     def __init__(self, id, pedido_id, preparador_id, repartidor_id):
         self.id = id
         self.pedido_id = pedido_id
@@ -10,5 +10,5 @@ class Asignacion():
             "id": self.id,
             "pedido_id": self.pedido_id,
             "preparador_id": self.preparador_id,
-            "repartidor_id": self.repartidor_id
+            "repartidor_id": self.repartidor_id,
         }

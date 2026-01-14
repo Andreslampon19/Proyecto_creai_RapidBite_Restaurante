@@ -1,5 +1,5 @@
-class DetallePedido():
-    def __init__(self, id, pedido_id, platillo_id, cantidad, porcion_especial_id=None):
+class DetallePedido:
+    def __init__(self, id=None, pedido_id=None, platillo_id=None, cantidad=None, porcion_especial_id=None):
         self.id = id
         self.pedido_id = pedido_id
         self.platillo_id = platillo_id

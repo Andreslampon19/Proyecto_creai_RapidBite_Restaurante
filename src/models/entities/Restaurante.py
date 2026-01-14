@@ -1,6 +1,13 @@
-class Restaurante():
-# Constructor
-    def __init__(self, id, nombre, direccion=None, telefono=None, logo=None, canal_youtube=None):
+class Restaurante:
+    def __init__(
+        self,
+        id=None,
+        nombre=None,
+        direccion=None,
+        telefono=None,
+        logo=None,
+        canal_youtube=None
+    ):
         self.id = id
         self.nombre = nombre
         self.direccion = direccion
@@ -17,4 +24,3 @@ class Restaurante():
             "logo": self.logo,
             "canal_youtube": self.canal_youtube
         }
-

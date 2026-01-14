@@ -73,7 +73,7 @@ class TestApp(unittest.TestCase):
         fake_data = [
             {"id": 1, "codigo": "VALE123"},
         ]
-        with patch("src.models.ValeComidaModel.ValeComidaModel.get_vales_comida", return_value=fake_data):
+        with patch("src.models.ValeComidaModel.ValeComidaModel.get_vales", return_value=fake_data):
             response = self.client.get("/vales-comida/")
             self.assertEqual(response.status_code, 200)
             self.assertIn(b"VALE123", response.data)
@@ -87,11 +87,11 @@ class TestApp(unittest.TestCase):
             self.assertEqual(response.status_code, 200)
             self.assertIn(b"Carlos", response.data)
 
-    def test_get_detalles_pedidos(self):
+    def test_get_detalles(self):
         fake_data = [
             {"id": 1, "pedido": "Tacos", "cantidad": 2},
         ]
-        with patch("src.models.DetallePedidoModel.DetallePedidoModel.get_detalles_pedidos", return_value=fake_data):
+        with patch("src.models.DetallePedidoModel.DetallePedidoModel.get_detalles", return_value=fake_data):
             response = self.client.get("/detalles-pedidos/")
             self.assertEqual(response.status_code, 200)
             self.assertIn(b"Tacos", response.data)
@@ -100,7 +100,7 @@ class TestApp(unittest.TestCase):
         fake_data = [
             {"id": 1, "descripcion": "Extra queso"},
         ]
-        with patch("src.models.PorcionEspecialModel.PorcionEspecialModel.get_porciones_especiales", return_value=fake_data):
+        with patch("src.models.PorcionEspecialModel.PorcionEspecialModel.get_porciones", return_value=fake_data):
             response = self.client.get("/porciones-especiales/")
             self.assertEqual(response.status_code, 200)
             self.assertIn(b"queso", response.data)
@@ -114,11 +114,11 @@ class TestApp(unittest.TestCase):
             self.assertEqual(response.status_code, 200)
             self.assertIn(b"Luis", response.data)
 
-    def test_get_preparadores_platillo(self):
+    def test_get_asignaciones(self):
         fake_data = [
             {"id": 1, "platillo": "Tacos", "preparador": "Luis"},
         ]
-        with patch("src.models.PreparadorPlatilloModel.PreparadorPlatilloModel.get_preparadores_platillo", return_value=fake_data):
+        with patch("src.models.PreparadorPlatilloModel.PreparadorPlatilloModel.get_asignaciones", return_value=fake_data):
             response = self.client.get("/preparadores-platillo/")
             self.assertEqual(response.status_code, 200)
             self.assertIn(b"Tacos", response.data)

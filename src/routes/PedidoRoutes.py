@@ -1,79 +1,87 @@
 from flask import Blueprint, jsonify, request
-import uuid
-
-# Entities
 from src.models.entities.Pedido import Pedido
-
-# Models
 from src.models.PedidoModel import PedidoModel
 
 main = Blueprint("pedido_blueprint", __name__)
 
-@main.route("/", methods = ["GET"])
+
+@main.route("/", methods=["GET"])
 def get_pedidos():
     try:
         pedidos = PedidoModel.get_pedidos()
         return jsonify(pedidos), 200
     except Exception as ex:
-        return jsonify({"message" : str(ex)}), 500
+        return jsonify({"message": str(ex)}), 500
 
 
-@main.route("/<string:id>", methods = ["GET"])
+@main.route("/<string:id>", methods=["GET"])
 def get_pedido(id):
     try:
         pedido = PedidoModel.get_pedido(id)
-        if pedido != None:
-            return jsonify(pedido.to_json())
-        return jsonify({}), 404
-
+        if pedido:
+            return jsonify(pedido), 200
+        return jsonify({"message": "Pedido no encontrado"}), 404
     except Exception as ex:
-        return jsonify({"message" : str(ex)}), 500
+        return jsonify({"message": str(ex)}), 500
 
 
-@main.route("/" , methods = ["POST"])
-def create_pedidos():
+@main.route("/", methods=["POST"])
+def create_pedido():
     try:
-        cliente_id = request.json["cliente_id"]
-        fecha_pedido = request.json["fecha_pedido"]
-        fecha_entrega = request.json["fecha_entrega"]
-        estado = request.json["estado"]
-        tipo_pago = request.json["tipo_pago"]
-        id = uuid.uuid4()
-        pedido = Pedido(str(id), cliente_id, fecha_pedido, fecha_entrega, estado, tipo_pago)
-        affected_rows = PedidoModel.add_pedido(pedido)
-        if affected_rows == 1:
-            return jsonify(pedido.to_json()), 201
-        return jsonify({"message" : "Error on insert"}), 500
-    except Exception as ex:
-        return jsonify({"message" : str(ex)}), 500
-    
+        data = request.get_json()
 
-@main.route("/<string:id>", methods = ["PUT"])
-def update_pedidos(id):
+        pedido = Pedido(
+            id=None,
+            cliente_id=data.get("cliente_id"),
+            fecha_pedido=data.get("fecha_pedido"),
+            fecha_entrega=data.get("fecha_entrega"),
+            estado=data.get("estado"),
+            tipo_pago=data.get("tipo_pago")
+        )
+
+        new_id = PedidoModel.create_pedido(pedido)
+        pedido.id = new_id
+
+        return jsonify(pedido.to_json()), 201
+
+    except Exception as ex:
+        return jsonify({"message": str(ex)}), 500
+
+
+@main.route("/<string:id>", methods=["PUT"])
+def update_pedido(id):
     try:
-        cliente_id = request.json["cliente_id"]
-        fecha_pedido = request.json["fecha_pedido"]
-        fecha_entrega = request.json["fecha_entrega"]
-        estado = request.json["estado"]
-        tipo_pago = request.json["tipo_pago"]       
-        pedido = Pedido(id, cliente_id, fecha_pedido, fecha_entrega, estado, tipo_pago)
-        affected_rows = PedidoModel.update_pedidos(pedido)    
+        data = request.get_json()
+
+        pedido = Pedido(
+            id=id,
+            cliente_id=None,  
+            fecha_pedido=None,  
+            fecha_entrega=data.get("fecha_entrega"),
+            estado=data.get("estado"),
+            tipo_pago=data.get("tipo_pago")
+        )
+
+        affected_rows = PedidoModel.update_pedido(pedido)
+
         if affected_rows == 1:
-            return jsonify(pedido.to_json())
-        return jsonify({"message" : "No platillo actualizado"}), 404
+            return jsonify(pedido.to_json()), 200
+
+        return jsonify({"message": "Pedido no actualizado"}), 404
 
     except Exception as ex:
-        return jsonify({"message" : str(ex)}), 500 
+        return jsonify({"message": str(ex)}), 500
 
 
-@main.route("/<string:id>", methods = ["DELETE"])
-def delete_pedidos(id):
-    try: 
-        pedido = Pedido(id)
-        affected_rows = PedidoModel.delete_pedidos(pedido)
+@main.route("/<string:id>", methods=["DELETE"])
+def delete_pedido(id):
+    try:
+        affected_rows = PedidoModel.delete_pedido(id)
+
         if affected_rows == 1:
-            return jsonify(pedido.id), 200
-        return jsonify({"message" : "Error on insert"}), 404
+            return jsonify({"message": "Pedido eliminado"}), 200
+
+        return jsonify({"message": "Pedido no encontrado"}), 404
 
     except Exception as ex:
-        return jsonify({"message" : str(ex)}), 500
+        return jsonify({"message": str(ex)}), 500

@@ -1,12 +1,13 @@
 from flask import Flask
 
+
 from flask_cors import CORS
 import psycopg2
 
 #Rutas
 from src.routes import (
     PedidoRoutes,
-    PlatillosRoutes,
+    PlatilloRoutes,
     RestauranteRoutes,
     AsignacionRoutes,
     ClientePromocionRoutes,
@@ -57,7 +58,7 @@ app.register_blueprint(ValeComidaRoutes.main, url_prefix="/vales-comida")
 app.register_blueprint(PedidoRoutes.main, url_prefix="/pedido")
 app.register_blueprint(PreparadorRoutes.main, url_prefix="/preparador")
 app.register_blueprint(RepartidorRoutes.main, url_prefix="/repartidor")
-app.register_blueprint(PlatillosRoutes.main, url_prefix="/platillos")
+app.register_blueprint(PlatilloRoutes.main, url_prefix="/platillos")
 
 
 

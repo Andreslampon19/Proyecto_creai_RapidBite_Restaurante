@@ -1,58 +1,72 @@
 from flask import Blueprint, jsonify, request
-from src.utils.serializers import as_json
 from src.models.entities.ValeComida import ValeComida
 from src.models.ValeComidaModel import ValeComidaModel
 
 main = Blueprint("vale_blueprint", __name__)
 
+
 @main.route("/", methods=["GET"])
 def get_vales():
-    try:
-        vales = ValeComidaModel.get_vales_comida()
-        return jsonify(as_json(vales))
-    except Exception as ex:
-        return jsonify({"message": str(ex)}), 500
+    vales = ValeComidaModel.get_vales()
+    return jsonify(vales), 200
 
-@main.route("/<string:id>", methods = ["GET"])
+
+@main.route("/<int:id>", methods=["GET"])
 def get_vale(id):
-    try:
-        vale = ValeComidaModel.get_vale(id)
-        if vale != None:
-            return jsonify(as_json(vale))
-        return jsonify({}), 404
-
-    except Exception as ex:
-        return jsonify({"message" : str(ex)}), 500
+    vale = ValeComidaModel.get_vale(id)
+    if vale:
+        return jsonify(vale), 200
+    return jsonify({}), 404
 
 
-@main.route("/", methods = ["POST"])
-def create_vales():
-    try: 
-        id = request.json["id"]
-        codigo = request.json["codigo"]
-        valor = request.json["valor"]
-        cliente_id = request.json["cliente_id"]
-        fecha_expiracion = request.json["fecha_expiracion"]
-        usado = request.json["usado"]
-        
-        vale = ValeComida(str(id), codigo, valor, cliente_id,fecha_expiracion, usado)
+@main.route("/", methods=["POST"])
+def create_vale():
+    data = request.get_json()
 
-        affect_rows = ValeComidaModel.add_vales(vale)
-        if affect_rows == 1:
-            return jsonify(vale.id), 201
-        return jsonify({"message" : "No se encuentra registrado aun"}), 400
-    except Exception as ex:
-        return jsonify({"message" : str(ex)}), 500
+    vale = ValeComida(
+        id=None,
+        codigo=data.get("codigo"),
+        valor=data.get("valor"),
+        cliente_id=data.get("cliente_id"),
+        fecha_expiracion=data.get("fecha_expiracion"),
+        usado=data.get("usado", False)
+    )
 
-@main.route("/<string:id>", methods=["DELETE"])
-def delete_vales(id):
-    try:
-        vales = ValeComida(id, None, None, None)
-        affected_rows = ValeComidaModel.delete_vales(vales)
+    new_id = ValeComidaModel.create_vale(vale)
 
-        if affected_rows == 1:
-            return jsonify({"message": "Vale Canjeado"})
-        else:
-            return jsonify({"message": "No se eliminó ningún vale con esa informacion"}), 404
-    except Exception as ex:
-        return jsonify({"message": str(ex)}), 500
+    if new_id:
+        vale.id = new_id
+        return jsonify(vale.to_json()), 201
+
+    return jsonify({}), 400
+
+
+@main.route("/<int:id>", methods=["PUT"])
+def update_vale(id):
+    data = request.get_json()
+
+    vale = ValeComida(
+        id=id,
+        codigo=data.get("codigo"),
+        valor=data.get("valor"),
+        cliente_id=data.get("cliente_id"),
+        fecha_expiracion=data.get("fecha_expiracion"),
+        usado=data.get("usado", False)
+    )
+
+    affected = ValeComidaModel.update_vale(vale)
+
+    if affected == 1:
+        return jsonify(vale.to_json()), 200
+
+    return jsonify({}), 404
+
+
+@main.route("/<int:id>", methods=["DELETE"])
+def delete_vale(id):
+    affected = ValeComidaModel.delete_vale(id)
+
+    if affected == 1:
+        return jsonify({}), 200
+
+    return jsonify({}), 404

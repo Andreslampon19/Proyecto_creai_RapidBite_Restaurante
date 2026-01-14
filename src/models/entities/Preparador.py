@@ -1,6 +1,5 @@
-
-class Preparador():
-    def __init__(self, id, nombre, rol=None):
+class Preparador:
+    def __init__(self, id=None, nombre=None, rol=None):
         self.id = id
         self.nombre = nombre
         self.rol = rol

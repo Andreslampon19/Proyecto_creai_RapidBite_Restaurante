@@ -1,10 +1,10 @@
 from flask import Blueprint, jsonify, request
-from src.database.db import get_connection
 from src.models.entities.Preparador import Preparador
 from src.models.PreparadorModel import PreparadorModel
 
 main = Blueprint("preparador_blueprint", __name__)
-# Chef
+
+
 @main.route("/", methods=["GET"])
 def get_preparadores():
     try:
@@ -14,47 +14,68 @@ def get_preparadores():
         return jsonify({"message": str(ex)}), 500
 
 
-@main.route("/<string:id>", methods = ["GET"])
+@main.route("/<int:id>", methods=["GET"])
 def get_preparador(id):
     try:
         preparador = PreparadorModel.get_preparador(id)
-        if preparador != None:
-            return jsonify(preparador.to_json())
-        return jsonify({}), 404
-
+        if preparador:
+            return jsonify(preparador), 200
+        return jsonify({"message": "Preparador no encontrado"}), 404
     except Exception as ex:
-        return jsonify({"message" : str(ex)}), 500
+        return jsonify({"message": str(ex)}), 500
 
 
-
-@main.route("/", methods = ["POST"])
-def create_preparadores():
-    try: 
-        id = request.json["id"]
-        nombre = request.json["nombre"]
-        rol = request.json["rol"]
-        preparador = Preparador(str(id), nombre, rol)
-        
-        affected_rows = PreparadorModel.create_preparadores(preparador)
-
-        if affected_rows == 1:
-            return jsonify(preparador(id)), 201
-        return jsonify({"message: No esta contrado aún"}), 400
-    except Exception as ex:
-        return jsonify({"message" : str(ex)}), 500
-
-@main.route("/<string:id>", methods = ["DELETE"])
-def delete_preparadores(id):
+@main.route("/", methods=["POST"])
+def create_preparador():
     try:
-        preparador = Preparador(id)
+        data = request.get_json()
 
-        affected_rows = PreparadorModel.delete_preparadores(preparador)
-        if affected_rows == 1:
-            return jsonify(preparador.id)
-        else:
-            return jsonify({"message" : "Error on insert"})
-        
-        return jsonify({})
+        preparador = Preparador(
+            id=None,
+            nombre=data.get("nombre"),
+            rol=data.get("rol")
+        )
+
+        new_id = PreparadorModel.create_preparador(preparador)
+        preparador.id = new_id
+
+        return jsonify(preparador.to_json()), 201
+
     except Exception as ex:
-        return jsonify({"message" : str(ex)}), 500
-    
+        return jsonify({"message": str(ex)}), 500
+
+
+@main.route("/<int:id>", methods=["PUT"])
+def update_preparador(id):
+    try:
+        data = request.get_json()
+
+        preparador = Preparador(
+            id=id,
+            nombre=data.get("nombre"),
+            rol=data.get("rol")
+        )
+
+        affected_rows = PreparadorModel.update_preparador(preparador)
+
+        if affected_rows == 1:
+            return jsonify(preparador.to_json()), 200
+
+        return jsonify({"message": "Preparador no actualizado"}), 404
+
+    except Exception as ex:
+        return jsonify({"message": str(ex)}), 500
+
+
+@main.route("/<int:id>", methods=["DELETE"])
+def delete_preparador(id):
+    try:
+        affected_rows = PreparadorModel.delete_preparador(id)
+
+        if affected_rows == 1:
+            return jsonify({"message": "Preparador eliminado"}), 200
+
+        return jsonify({"message": "Preparador no encontrado"}), 404
+
+    except Exception as ex:
+        return jsonify({"message": str(ex)}), 500
